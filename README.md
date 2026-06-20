@@ -1,76 +1,66 @@
-import json
-import os
-from datetime import datetime, date
+# 📅 D-Day 계산기
 
-FILE_NAME = "dday.json"
+콘솔 환경에서 동작하는 간단한 D-Day(디데이) 관리 프로그램입니다.
+일정 이름과 목표 날짜를 입력하면 오늘 기준 남은 일수를 계산해주고,
+JSON 파일로 저장하여 프로그램을 다시 실행해도 일정이 유지됩니다.
 
-def load_data():
-    """[1단계] 기존 파일에서 데이터 로드"""
-    if os.path.exists(FILE_NAME):
-        with open(FILE_NAME, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return []
+## 주요 기능
 
-def save_data(data):
-    """[5단계] 데이터를 날짜순 정렬 후 파일 저장"""
-    # 날짜 기준 오름차순 정렬
-    data.sort(key=lambda x: x['date'])
-    with open(FILE_NAME, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4, ensure_ascii=False)
+- **일정 추가**: 일정 이름과 목표 날짜(YYYY-MM-DD)를 입력받아 등록
+- **날짜 형식 검증**: `try-except`로 잘못된 형식 입력 시 재입력 유도
+- **디데이 자동 계산**: `datetime` 모듈로 오늘과 목표일의 차이를 계산
+  - 남은 일수 > 0 → `D-N`
+  - 남은 일수 = 0 → `D-Day`
+  - 남은 일수 < 0 → `종료 (D+N)`
+- **자동 정렬**: 날짜가 가까운 순서대로 정렬하여 출력
+- **파일 저장/불러오기**: `dday.json`에 자동 저장, 프로그램 시작 시 자동 복원
+- **일정 삭제**: 더 이상 필요 없는 일정 제거
 
-def get_dday_status(target_date_str):
-    """[4단계] 날짜 차이 연산 및 상태 분류"""
-    target_date = datetime.strptime(target_date_str, "%Y-%m-%d").date()
-    today = date.today()
-    delta = (target_date - today).days
+## 실행 방법
 
-    if delta > 0:
-        return f"D-{delta}"
-    elif delta == 0:
-        return "D-Day"
-    else:
-        return f"종료 (D+{abs(delta)})"
+```bash
+python3 dday_calculator.py
+```
 
-def add_dday(dday_list):
-    """[2단계 & 3단계] 데이터 입력 및 유효성 검증"""
-    title = input("일정 이름을 입력하세요: ").strip()
-    if not title:
-        print("일정 이름은 필수입니다.")
-        return
+별도의 외부 라이브러리 설치 없이 Python 표준 라이브러리(`json`, `os`, `datetime`)만으로 동작합니다. (Python 3.7 이상 권장)
 
-    user_date = input("목표 날짜를 입력하세요 (YYYY-MM-DD): ")
-    try:
-        # 형식 검사
-        datetime.strptime(user_date, "%Y-%m-%d")
-        dday_list.append({'title': title, 'date': user_date})
-        save_data(dday_list)
-        print("일정이 추가되었습니다.")
-    except ValueError:
-        print("잘못된 날짜 형식입니다. YYYY-MM-DD 형식으로 입력해주세요.")
+## 사용 예시
 
-def show_list(dday_list):
-    """[6단계] 콘솔 출력"""
-    print("\n--- 현재 디데이 목록 ---")
-    if not dday_list:
-        print("등록된 일정이 없습니다.")
-    for item in dday_list:
-        status = get_dday_status(item['date'])
-        print(f"[{status}] {item['title']} ({item['date']})")
-    print("------------------------\n")
+```
+┌─────────────────────────┐
+│      D-DAY 계산기        │
+├─────────────────────────┤
+│ 1. 일정 추가              │
+│ 2. 일정 목록 보기          │
+│ 3. 일정 삭제              │
+│ 4. 종료                  │
+└─────────────────────────┘
+원하는 메뉴 번호를 입력하세요: 1
+일정 이름을 입력하세요: 정보 수행평가
+목표 날짜를 입력하세요 (YYYY-MM-DD): 2026-07-15
+✅ '정보 수행평가' 일정이 추가되었습니다.
+```
 
-def main():
-    dday_list = load_data()
-    while True:
-        choice = input("1. 일정 추가  2. 목록 보기  3. 종료: ")
-        if choice == '1':
-            add_dday(dday_list)
-        elif choice == '2':
-            show_list(dday_list)
-        elif choice == '3':
-            print("프로그램을 종료합니다.")
-            break
-        else:
-            print("잘못된 선택입니다.")
+## 데이터 구조
 
-if __name__ == "__main__":
-    main()
+각 일정은 다음과 같은 딕셔너리로 표현되며, 전체 일정은 리스트(`dday_list`)로 관리됩니다.
+
+```python
+{"title": "정보 수행평가", "date": "2026-07-15"}
+```
+
+저장 파일(`dday.json`) 예시:
+
+```json
+[
+  { "title": "영어 발표", "date": "2026-06-25" },
+  { "title": "정보 수행평가", "date": "2026-07-15" }
+]
+```
+
+## 파일 구성
+
+| 파일 | 설명 |
+|---|---|
+| `dday_calculator.py` | 메인 실행 파일 |
+| `dday.json` | 일정 데이터 저장 파일 (최초 실행 시 자동 생성) |
