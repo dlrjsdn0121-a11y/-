@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-DAY 작전 일지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14160f;
+    --surface: #1c2015;
+    --card: #232818;
+    --line: #3a3f2c;
+    --line-soft: #2a2e1f;
+    --ink: #ece7d6;
+    --ink-muted: #9a9c87;
+    --safe: #6a9a59;
+    --warn: #d9a441;
+    --danger: #e0552b;
+    --stamp: #c1432a;
+    --radius: 10px;
+    --font-display: 'Big Shoulders Display', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 15% 0%, #1c2117 0%, transparent 45%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding: clamp(20px, 5vw, 56px) 16px 64px;
+  }
+
+  .app {
+    max-width: 840px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px dashed var(--line);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(34px, 6vw, 52px);
+    letter-spacing: 0.5px;
+    line-height: 1;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+
+  .hero-sub {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .stamp {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border: 3px solid var(--stamp);
+    border-radius: 50%;
+    color: var(--stamp);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    line-height: 1.25;
+    transform: rotate(-9deg);
+    opacity: 0.9;
+    user-select: none;
+  }
+
+  /* ---------- Control panel ---------- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .panel-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink-muted);
+    margin: 0 0 14px;
+  }
+
+  form.entry-form {
+    display: grid;
+    grid-template-columns: 1fr 180px auto;
+    gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    form.entry-form { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .field input {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+
+  .field input::placeholder { color: #5d6151; }
+
+  .field input:focus-visible,
+  button:focus-visible,
+  .delete-btn:focus-visible {
+    outline: 2px solid var(--warn);
+    outline-offset: 2px;
+  }
+
+  .submit-btn {
+    align-self: end;
+    background: var(--stamp);
+    color: #fbf3e7;
+    border: none;
+    border-radius: 6px;
+    padding: 0 20px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    height: 42px;
+    transition: filter 0.15s ease;
+  }
+
+  .submit-btn:hover { filter: brightness(1.12); }
+
+  .form-error {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 16px;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: flex;
+    gap: 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stats strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-right: 4px;
+  }
+
+  /* ---------- Log grid ---------- */
+  .log-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--status-color, var(--safe));
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    overflow: hidden;
+    animation: stamp-in 0.32s ease-out;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background-image: radial-gradient(circle 4px, var(--bg) 4px, transparent 4.5px);
+    background-position: left center;
+    background-size: 14px 14px;
+    background-repeat: repeat-y;
+  }
+
+  .card-index {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 1px;
+  }
+
+  .card-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 4px 0 10px;
+    word-break: break-word;
+    padding-right: 22px;
+  }
+
+  .card-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .card-status {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--status-color, var(--safe));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .delete-btn:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 16px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  @keyframes stamp-in {
+    from { opacity: 0; transform: scale(0.94) rotate(-1.5deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+    .submit-btn, .delete-btn { transition: none; }
+  }
+
+  footer.note {
+    margin-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <h1 class="hero-title">D-Day 작전 일지</h1>
+        <p class="hero-sub">// 등록된 임무까지 남은 일수를 추적합니다</p>
+      </div>
+      <div class="stamp" aria-hidden="true">OPS<br>LOG</div>
+    </header>
+
+    <section class="panel">
+      <p class="panel-label">새 임무 등록</p>
+      <form class="entry-form" id="entryForm" novalidate>
+        <div class="field">
+          <label for="titleInput">일정 이름</label>
+          <input type="text" id="titleInput" placeholder="예: 정보 수행평가" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="dateInput">목표 날짜</label>
+          <input type="date" id="dateInput">
+        </div>
+        <button type="submit" class="submit-btn">+ 등록</button>
+        <p class="form-error" id="formError" role="alert"></p>
+      </form>
+    </section>
+
+    <p class="stats" id="statsBar"></p>
+
+    <section class="log-grid" id="logGrid" aria-live="polite"></section>
+
+    <footer class="note">이 페이지의 데이터는 브라우저를 새로고침하면 초기화됩니다.</footer>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /** @type {{id:string, title:string, date:string}[]} */
+  let ddayList = [];
+
+  const form = document.getElementById('entryForm');
+  const titleInput = document.getElementById('titleInput');
+  const dateInput = document.getElementById('dateInput');
+  const formError = document.getElementById('formError');
+  const logGrid = document.getElementById('logGrid');
+  const statsBar = document.getElementById('statsBar');
+
+  // ---------- 3단계: 유효성 검증 ----------
+  function isValidDateString(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const d = new Date(value + 'T00:00:00');
+    return !Number.isNaN(d.getTime());
+  }
+
+  // ---------- 4단계: 디데이 연산 ----------
+  function calculateStatus(dateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    const remaining = Math.round((target - today) / 86400000);
+
+    if (remaining > 0) {
+      return { remaining, label: 'D-' + remaining, color: remaining <= 3 ? 'var(--danger)' : remaining <= 14 ? 'var(--warn)' : 'var(--safe)' };
+    }
+    if (remaining === 0) {
+      return { remaining, label: 'D-Day', color: 'var(--danger)' };
+    }
+    return { remaining, label: '종료 (D+' + Math.abs(remaining) + ')', color: 'var(--ink-muted)' };
+  }
+
+  // ---------- 5단계: 정렬 ----------
+  function sortDdayList() {
+    ddayList.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // ---------- 6단계: 출력 ----------
+  function render() {
+    sortDdayList();
+    logGrid.innerHTML = '';
+
+    if (ddayList.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '등록된 임무가 없습니다. 위 양식으로 새 임무를 등록하세요.';
+      logGrid.appendChild(empty);
+      statsBar.innerHTML = '';
+      return;
+    }
+
+    let overdue = 0;
+    let urgent = 0;
+
+    ddayList.forEach((item, i) => {
+      const status = calculateStatus(item.date);
+      if (status.remaining < 0) overdue++;
+      else if (status.remaining <= 3) urgent++;
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.style.setProperty('--status-color', status.color);
+
+      const idx = document.createElement('p');
+      idx.className = 'card-index';
+      idx.textContent = '#' + String(i + 1).padStart(2, '0');
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.type = 'button';
+      del.setAttribute('aria-label', item.title + ' 삭제');
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        ddayList = ddayList.filter(x => x.id !== item.id);
+        render();
+      });
+
+      const title = document.createElement('p');
+      title.className = 'card-title';
+      title.textContent = item.title;
+
+      const date = document.createElement('p');
+      date.className = 'card-date';
+      date.textContent = item.date;
+
+      const statusEl = document.createElement('p');
+      statusEl.className = 'card-status';
+      statusEl.textContent = status.label;
+
+      card.append(idx, del, title, date, statusEl);
+      logGrid.appendChild(card);
+    });
+
+    statsBar.innerHTML =
+      '<span><strong>' + ddayList.length + '</strong>전체</span>' +
+      '<span><strong>' + urgent + '</strong>긴급(3일 이내)</span>' +
+      '<span><strong>' + overdue + '</strong>종료됨</span>';
+  }
+
+  // ---------- 2단계: 입력 처리 ----------
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const dateStr = dateInput.value;
+
+    if (!title) {
+      formError.textContent = '일정 이름을 입력하세요.';
+      titleInput.focus();
+      return;
+    }
+    if (!isValidDateString(dateStr)) {
+      formError.textContent = '목표 날짜를 YYYY-MM-DD 형식으로 선택하세요.';
+      dateInput.focus();
+      return;
+    }
+
+    formError.textContent = '';
+    ddayList.push({
+      id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+      title,
+      date: dateStr
+    });
+
+    titleInput.value = '';
+    dateInput.value = '';
+    titleInput.focus();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
